@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check server & client module syntax
+        run: |
+          node --check server.js
+          for f in src/*/*.js; do node --check "$f"; done
+          for f in public/js/*.js public/js/*/*.js; do node --input-type=module --check < "$f"; done
+
+      - name: Check no unsafe HTML sinks in client
+        run: |
+          if grep -rn "innerHTML\|insertAdjacentHTML\|outerHTML" public/; then
+            echo "Unsafe HTML sink found!"
+            exit 1
+          fi
+
+      - name: Run multi-client integration tests
+        run: npm test

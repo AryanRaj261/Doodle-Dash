@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#6c5ce7" />
+  <title>Doodle Dash – Draw &amp; Guess</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="/css/theme.css?v=4" />
+  <link rel="stylesheet" href="/css/home.css?v=4" />
+  <link rel="stylesheet" href="/css/board.css?v=4" />
+  <link rel="stylesheet" href="/css/panels.css?v=4" />
+</head>
+<body>
+  <!-- ================= Home ================= -->
+  <main id="home" class="card">
+    <div class="home-top">
+      <button id="themeBtnHome" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Switch light / dark mode">
+        <span class="ts-track" aria-hidden="true">
+          <span class="ts-icon ts-sun">☀️</span>
+          <span class="ts-icon ts-moon">🌙</span>
+          <span class="ts-thumb"></span>
+        </span>
+        <span class="ts-label">Light</span>
+      </button>
+    </div>
+    <h1 class="logo"><span>Doodle</span> <span>Dash</span></h1>
+    <p class="tagline">Draw it. Guess it. Win it. 🎨</p>
+    <div class="field">
+      <label for="nameInput">Your name</label>
+      <input id="nameInput" type="text" maxlength="16" autocomplete="nickname" placeholder="e.g. Picasso" />
+    </div>
+    <div class="field">
+      <div class="av-head">
+        <label>Pick your character</label>
+        <button id="randomAvatarBtn" class="btn small white" type="button">🎲 Random</button>
+      </div>
+      <div id="avatarShowcase" class="av-showcase">
+        <div id="avatarPreview" class="av-preview"></div>
+        <div class="av-meta">
+          <div id="avatarName" class="av-name"></div>
+          <div id="avatarBio" class="av-bio"></div>
+        </div>
+      </div>
+      <div id="avatarPicker" class="avatar-grid" role="radiogroup" aria-label="Character avatar"></div>
+    </div>
+    <button id="playBtn" class="btn green" type="button">▶ Play!</button>
+    <button id="createBtn" class="btn blue" type="button">Create Private Room</button>
+    <div class="divider">or join a friend</div>
+    <form id="joinForm" class="join-row">
+      <input id="codeInput" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code" />
+      <button class="btn blue" type="submit">Join</button>
+    </form>
+    <p id="homeError" class="error" role="alert"></p>
+    <section id="publicRoomsBox">
+      <div class="pub-head">
+        <span>🌐 Public rooms</span>
+        <button id="refreshRoomsBtn" class="btn small white" type="button">↻ Refresh</button>
+      </div>
+      <ul id="publicRoomsList"></ul>
+    </section>
+    <p class="how">2–8 players take turns drawing a secret word. Everyone else races to guess it in the chat. Faster guesses score more points!</p>
+  </main>
+
+  <!-- ================= Game ================= -->
+  <div id="game" class="hidden">
+    <header id="topbar" class="card">
+      <h1 class="logo"><span>Doodle</span> <span>Dash</span></h1>
+      <span>Room <span id="roomCode" class="chip">-----</span></span>
+      <button id="copyBtn" class="btn small" type="button">📋 Copy invite link</button>
+      <span id="roundInfo"></span>
+      <div id="timer" title="Time left"><span id="timerText">–</span></div>
+      <button id="themeBtn" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Switch light / dark mode">
+        <span class="ts-track" aria-hidden="true">
+          <span class="ts-icon ts-sun">☀️</span>
+          <span class="ts-icon ts-moon">🌙</span>
+          <span class="ts-thumb"></span>
+        </span>
+        <span class="ts-label">Light</span>
+      </button>
+      <button id="muteBtn" class="btn small white" type="button" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+      <button id="leaveBtn" class="btn small white" type="button">Leave</button>
+    </header>
+
+    <aside id="playersPanel" class="card">
+      <h2 class="panel-title">Players <small id="playerCount"></small></h2>
+      <ul id="playerList"></ul>
+    </aside>
+
+    <section id="board">
+      <div id="wordBar" class="card">
+        <span id="wordLabel"></span>
+        <span id="wordText"></span>
+        <span id="wordLen"></span>
+        <button id="saveBarBtn" class="btn small white hidden" type="button" title="Download drawing as PNG">📸 Save</button>
+      </div>
+      <div id="canvasWrap" class="card">
+        <canvas id="canvas" width="800" height="600" aria-label="Drawing board"></canvas>
+        <div id="brushCursor" aria-hidden="true"></div>
+        <div id="rateBar" class="hidden" aria-label="Rate this drawing">
+          <button id="rateUpBtn" class="rate-btn up" type="button" title="Like this drawing">👍 <span id="rateUpCount">0</span></button>
+          <button id="rateDownBtn" class="rate-btn down" type="button" title="Dislike this drawing">👎 <span id="rateDownCount">0</span></button>
+        </div>
+        <div id="floaters" aria-hidden="true"></div>
+        <div id="overlay">
+          <div class="overlay-inner">
+            <p id="overlayTitle"></p>
+            <p id="overlayText"></p>
+            <div id="overlayRating" class="hidden"></div>
+            <div id="choices" class="choices hidden"></div>
+            <ol id="overlayScores" class="hidden"></ol>
+            <div id="podium" class="podium hidden"></div>
+            <div id="awardsWrap" class="awards-wrap hidden">
+              <div class="gallery-title">🏅 Match Awards</div>
+              <div id="awardsGrid" class="awards-grid"></div>
+            </div>
+            <div id="standingsWrap" class="standings-wrap hidden">
+              <div class="gallery-title">📊 Final Standings</div>
+              <ol id="finalStandings" class="final-standings"></ol>
+            </div>
+            <div id="galleryWrap" class="gallery-wrap hidden">
+              <div class="gallery-title">🖼️ Match gallery (click to download)</div>
+              <div id="gallery" class="gallery"></div>
+            </div>
+            <p id="settingsSummary" class="hidden"></p>
+            <form id="settingsForm" class="settings hidden" autocomplete="off">
+              <h3>⚙️ Room settings</h3>
+              <label>Rounds <select id="setRounds"></select></label>
+              <label>Draw time <select id="setTime"></select></label>
+              <label>Word choices <select id="setWordCount"></select></label>
+              <label>Hints <select id="setMaxHints"></select></label>
+              <label>Word mode <select id="setWordMode"></select></label>
+              <label>Word pack <select id="setCategory"></select></label>
+              <label class="check full"><input id="setPublic" type="checkbox" /> List room in Public Rooms browser</label>
+              <label class="full">Custom words <small>(comma or new line separated)</small>
+                <textarea id="setWords" maxlength="6000" placeholder="e.g. pancake, roller coaster, grandma"></textarea>
+              </label>
+              <label class="check full"><input id="setCustomOnly" type="checkbox" /> Use only my custom words <small id="wordsInfo"></small></label>
+            </form>
+            <div class="overlay-actions">
+              <button id="saveOverlayBtn" class="btn small white hidden" type="button">📸 Save drawing</button>
+              <button id="shareResultsBtn" class="btn small white hidden" type="button">📋 Share results</button>
+              <button id="toggleSettingsBtn" class="btn small white hidden" type="button">⚙️ Settings</button>
+              <button id="startBtn" class="btn green hidden" type="button">Start game</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="tools" class="card disabled">
+        <div id="activeColor" title="Current colour"></div>
+        <div id="palette"></div>
+        <label class="color-pick" title="Custom colour"><input id="colorPick" type="color" value="#000000" aria-label="Custom colour" /></label>
+        <div class="tool-sep"></div>
+        <div class="sizes" id="sizes"></div>
+        <div class="tool-sep"></div>
+        <button id="brushBtn" class="btn small white tool-btn" type="button" title="Brush (B)">🖌️ Brush</button>
+        <button id="fillBtn" class="btn small white tool-btn" type="button" title="Fill bucket (F)">🪣 Fill</button>
+        <button id="eraserBtn" class="btn small white tool-btn" type="button" title="Eraser (E)">🧽 Eraser</button>
+        <button id="undoBtn" class="btn small white tool-btn" type="button" title="Undo (Ctrl/⌘ + Z)">↩️ Undo</button>
+        <button id="redoBtn" class="btn small white tool-btn" type="button" title="Redo (Ctrl/⌘ + Y)">↪️ Redo</button>
+        <button id="clearBtn" class="btn small pink tool-btn" type="button">🗑️ Clear</button>
+      </div>
+      <div id="reactBar" class="card" aria-label="Reactions"></div>
+    </section>
+
+    <aside id="chatPanel" class="card">
+      <h2 class="panel-title">Chat &amp; guesses</h2>
+      <ul id="messages" aria-live="polite"></ul>
+      <form id="chatForm" autocomplete="off">
+        <input id="chatInput" type="text" maxlength="100" placeholder="Type your guess…" aria-label="Chat message" />
+        <button class="btn green small" type="submit">Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/main.js?v=2"></script>
+</body>
+</html>
