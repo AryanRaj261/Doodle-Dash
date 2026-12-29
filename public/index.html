@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#6c5ce7" />
   <title>Doodle Dash – Draw &amp; Guess</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap" />
-  <link rel="stylesheet" href="/css/theme.css?v=4" />
-  <link rel="stylesheet" href="/css/home.css?v=4" />
-  <link rel="stylesheet" href="/css/board.css?v=4" />
-  <link rel="stylesheet" href="/css/panels.css?v=4" />
+  <link rel="stylesheet" href="/css/theme.css?v=5" />
+  <link rel="stylesheet" href="/css/home.css?v=5" />
+  <link rel="stylesheet" href="/css/board.css?v=5" />
+  <link rel="stylesheet" href="/css/panels.css?v=5" />
 </head>
 <body>
   <!-- ================= Home ================= -->
@@ -27,7 +27,13 @@
         <span class="ts-label">Light</span>
       </button>
     </div>
-    <h1 class="logo"><span>Doodle</span> <span>Dash</span></h1>
+    <div class="brand-hero">
+      <img class="brand-mark" src="/logo.svg" alt="Doodle Dash logo" width="68" height="68" />
+      <div class="brand-copy">
+        <h1 class="logo"><span>Doodle</span> <span>Dash</span></h1>
+        <span class="brand-swoosh" aria-hidden="true"></span>
+      </div>
+    </div>
     <p class="tagline">Draw it. Guess it. Win it. 🎨</p>
     <div class="field">
       <label for="nameInput">Your name</label>
@@ -68,7 +74,10 @@
   <!-- ================= Game ================= -->
   <div id="game" class="hidden">
     <header id="topbar" class="card">
-      <h1 class="logo"><span>Doodle</span> <span>Dash</span></h1>
+      <div class="brand-mini">
+        <img class="brand-mark" src="/logo.svg" alt="" width="38" height="38" aria-hidden="true" />
+        <h1 class="logo"><span>Doodle</span> <span>Dash</span></h1>
+      </div>
       <span>Room <span id="roomCode" class="chip">-----</span></span>
       <button id="copyBtn" class="btn small" type="button">📋 Copy invite link</button>
       <span id="roundInfo"></span>

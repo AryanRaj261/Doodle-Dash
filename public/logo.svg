@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="10" y1="6" x2="118" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7c5cff" />
+      <stop offset="52%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    <radialGradient id="glow" cx="32%" cy="20%" r="68%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="swoosh" x1="20" y1="100" x2="110" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffd23f" />
+      <stop offset="50%" stop-color="#ff4d88" />
+      <stop offset="100%" stop-color="#2ad17d" />
+    </linearGradient>
+    <linearGradient id="handle" x1="88" y1="18" x2="116" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe066" />
+      <stop offset="52%" stop-color="#ff931e" />
+      <stop offset="100%" stop-color="#e85d04" />
+    </linearGradient>
+    <linearGradient id="ferrule" x1="82" y1="46" x2="98" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#64748b" />
+    </linearGradient>
+    <linearGradient id="bristle" x1="70" y1="56" x2="92" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff85b3" />
+      <stop offset="55%" stop-color="#ff3b7f" />
+      <stop offset="100%" stop-color="#be123c" />
+    </linearGradient>
+    <linearGradient id="bubble" x1="18" y1="36" x2="72" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#eae6ff" />
+    </linearGradient>
+    <filter id="drop" x="-12%" y="-12%" width="128%" height="128%">
+      <feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#141838" flood-opacity="0.32" />
+    </filter>
+  </defs>
+
+  <!-- Vibrant Squircle Badge -->
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#bg)" />
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#glow)" />
+  <rect x="6" y="6" width="116" height="116" rx="28" stroke="#ffffff" stroke-opacity="0.3" stroke-width="2.5" />
+
+  <!-- Dynamic Rainbow Paint Trail -->
+  <g filter="url(#drop)">
+    <path d="M20 98 C46 116, 86 112, 108 82" stroke="#1e2238" stroke-width="21" stroke-linecap="round" />
+    <path d="M20 98 C46 116, 86 112, 108 82" stroke="url(#swoosh)" stroke-width="13.5" stroke-linecap="round" />
+    <path d="M26 96 C48 110, 82 107, 102 84" stroke="#ffffff" stroke-opacity="0.48" stroke-width="3.2" stroke-linecap="round" />
+  </g>
+
+  <!-- Playful Smiling Doodle Speech-Bubble Mascot -->
+  <g filter="url(#drop)">
+    <path d="M16 58 C16 42, 29 33, 46 33 C63 33, 76 43, 76 58 C76 72, 64 83, 46 83 C40 83, 34 81.5, 29 79 L16 86 L20.5 72 C17.5 68, 16 63.3, 16 58 Z"
+          fill="url(#bubble)" stroke="#1e2238" stroke-width="4.2" stroke-linejoin="round" />
+    <!-- Glossy Eyes -->
+    <ellipse cx="37.5" cy="55" rx="4" ry="5" fill="#1e2238" />
+    <ellipse cx="55.5" cy="55" rx="4" ry="5" fill="#1e2238" />
+    <circle cx="36.2" cy="53" r="1.7" fill="#ffffff" />
+    <circle cx="54.2" cy="53" r="1.7" fill="#ffffff" />
+    <!-- Rosy Cheeks -->
+    <ellipse cx="29.5" cy="62" rx="4" ry="2.5" fill="#ff85b3" fill-opacity="0.72" />
+    <ellipse cx="63.5" cy="62" rx="4" ry="2.5" fill="#ff85b3" fill-opacity="0.72" />
+    <!-- Big Happy Smile -->
+    <path d="M40.5 63.5 C43 69, 50 69, 52.5 63.5" stroke="#1e2238" stroke-width="3.5" stroke-linecap="round" />
+  </g>
+
+  <!-- Chunky 3D Cartoon Paintbrush -->
+  <g filter="url(#drop)">
+    <!-- Handle -->
+    <path d="M113 18 C118 23, 115 32, 102 48 L93 58 L82 47 L91 37 C105 21, 108 13, 113 18 Z"
+          fill="url(#handle)" stroke="#1e2238" stroke-width="4" stroke-linejoin="round" />
+    <path d="M109 22 C107 26, 100 35, 90 46" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.82" />
+
+    <!-- Silver Ferrule -->
+    <path d="M94 57 L83 46 L76 53 L87 64 Z"
+          fill="url(#ferrule)" stroke="#1e2238" stroke-width="4" stroke-linejoin="round" />
+
+    <!-- Paint-dipped Bristle Tip -->
+    <path d="M87 64 L76 53 C68 57, 64 66, 66 76 C76 77, 84 72, 87 64 Z"
+          fill="url(#bristle)" stroke="#1e2238" stroke-width="4" stroke-linejoin="round" />
+    <!-- Gloss highlight on paint tip -->
+    <path d="M73 61 C71 64, 70.5 67, 71 70.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.78" />
+    <!-- Flying paint droplet -->
+    <circle cx="62" cy="86" r="4" fill="#ffd23f" stroke="#1e2238" stroke-width="2.8" />
+  </g>
+
+  <!-- Sparkles -->
+  <path d="M25 17 L27.3 22.7 L33 25 L27.3 27.3 L25 33 L22.7 27.3 L17 25 L22.7 22.7 Z"
+        fill="#ffe066" stroke="#1e2238" stroke-width="2" stroke-linejoin="round" />
+  <path d="M108 58 L109.6 62 L113.5 63.5 L109.6 65 L108 69 L106.4 65 L102.5 63.5 L106.4 62 Z"
+        fill="#ffe066" stroke="#1e2238" stroke-width="1.8" stroke-linejoin="round" />
+  <circle cx="101" cy="105" r="3" fill="#ffffff" fill-opacity="0.92" />
+</svg>

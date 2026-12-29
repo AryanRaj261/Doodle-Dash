@@ -7,7 +7,7 @@
   flex-wrap: wrap;
   padding: 10px 14px;
 }
-#topbar .logo { font-size: 27px; margin-right: auto; }
+#topbar .logo { font-size: 26px; }
 .chip {
   font-family: var(--font-mono);
   border: 3px solid var(--line);
