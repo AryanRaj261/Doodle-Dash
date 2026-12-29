@@ -11,7 +11,10 @@ import { createSettings } from './components/settings.js';
 import { createOverlay } from './components/overlay.js?v=2';
 import { createReactions } from './components/reactions.js';
 
-const socket = window.io({ autoConnect: true });
+const socket = window.io({
+  autoConnect: true,
+  transports: ['websocket']
+});
 
 // Forward uncaught client errors to server error log (capped per page load).
 let clientErrorsSent = 0;

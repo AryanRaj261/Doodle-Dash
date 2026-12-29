@@ -6,7 +6,7 @@ const path = require('path');
 const LOG_DIR = process.env.LOG_DIR || path.join(__dirname, '..', '..', 'logs');
 const ERROR_LOG = path.join(LOG_DIR, 'error.log');
 const MAX_LOG_BYTES = Number(process.env.MAX_LOG_BYTES) || 5 * 1024 * 1024; // 5 MB
-const FILE_LOGGING = process.env.DISABLE_FILE_LOG === '1'
+const FILE_LOGGING = process.env.DISABLE_FILE_LOG === '1' || process.env.VERCEL === '1'
   ? false
   : (process.env.ENABLE_FILE_LOG === '1' || process.env.NODE_ENV !== 'production');
 

@@ -143,7 +143,8 @@ if (require.main === module) {
   });
 }
 
-module.exports = {
+module.exports = Object.assign(server, {
+  default: server,
   server,
   io,
   rooms,
@@ -159,4 +160,4 @@ module.exports = {
   getClientIp,
   roomCreateRateLimited,
   sweepIdleRooms
-};
+});
