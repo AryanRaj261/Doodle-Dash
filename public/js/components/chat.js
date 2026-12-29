@@ -48,7 +48,20 @@ export function createChat(socket) {
   }
 
   function clear() { messages.textContent = ''; }
-  function focus() { chatInput.focus(); }
+  function focus() {
+    // Avoid popping the virtual keyboard immediately on touch phones when entering a lobby
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
+    chatInput.focus();
+  }
+
+  // Keep newest chat messages visible when the mobile keyboard resizes the viewport
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (document.activeElement === chatInput) {
+        messages.scrollTop = messages.scrollHeight;
+      }
+    });
+  }
 
   return { addMessage, updatePlaceholder, clear, focus };
 }

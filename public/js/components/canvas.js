@@ -25,6 +25,7 @@ export function createCanvas(socket) {
   let tool = 'brush'; // brush | fill | eraser
   let strokeId = 0;
   let drawing = false;
+  let activePointerId = null;
   let last = null;
   let outBuffer = [];
   let pendingDraw = [];
@@ -357,6 +358,8 @@ export function createCanvas(socket) {
   canvas.addEventListener('pointerdown', e => {
     if (!canDraw()) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // Ignore stray second-finger / palm touches while a touch stroke is already active
+    if (drawing && activePointerId !== null && e.pointerId !== activePointerId) return;
     e.preventDefault();
     invalidateRect();
     strokeId++;
@@ -370,14 +373,16 @@ export function createCanvas(socket) {
     }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     drawing = true;
+    activePointerId = e.pointerId;
     last = pointerPos(e);
     addSeg(last, last);
   });
 
   canvas.addEventListener('pointermove', e => {
-    if (drawing) {
+    if (drawing && (activePointerId === null || e.pointerId === activePointerId)) {
       if (!canDraw()) {
         drawing = false;
+        activePointerId = null;
       } else {
         e.preventDefault();
         const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
@@ -394,12 +399,13 @@ export function createCanvas(socket) {
     updateBrushCursor(e);
   });
 
-  const stop = () => {
-    if (drawing) {
-      drawing = false;
-      flushLocalDraw();
-      flush();
-    }
+  const stop = e => {
+    if (!drawing) return;
+    if (e && activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+    drawing = false;
+    activePointerId = null;
+    flushLocalDraw();
+    flush();
   };
   canvas.addEventListener('pointerup', stop);
   canvas.addEventListener('pointercancel', stop);
@@ -450,6 +456,7 @@ export function createCanvas(socket) {
     saveBarBtn.classList.toggle('hidden', state.phase !== 'drawing');
     if (!mine) {
       drawing = false;
+      activePointerId = null;
       outBuffer = [];
       if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
       brushCursor.style.display = 'none';
@@ -463,6 +470,7 @@ export function createCanvas(socket) {
 
   function reset() {
     drawing = false;
+    activePointerId = null;
     outBuffer = [];
     if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
     brushCursor.style.display = 'none';

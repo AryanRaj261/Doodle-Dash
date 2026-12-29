@@ -58,11 +58,17 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  overscroll-behavior-y: contain;
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg1);
   padding: 16px;
   padding-bottom: max(16px, env(safe-area-inset-bottom));
@@ -91,7 +97,12 @@ body::before {
     linear-gradient(145deg, var(--bg1), var(--bg2));
 }
 
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .55; }
 .hidden { display: none !important; }
@@ -323,18 +334,43 @@ input[type=text]:focus {
   #chatPanel { position: static; height: 380px; }
 }
 
+@media (hover: none) {
+  .btn:hover:not(:disabled),
+  .theme-switch:hover,
+  .av-pick:hover,
+  .swatch:hover,
+  .rate-btn:hover:not(:disabled),
+  .react-btn:hover,
+  .gal-card:hover,
+  .brand-hero:hover .brand-mark,
+  .brand-mini:hover .brand-mark {
+    transform: none;
+  }
+}
+
 @media (max-width: 680px) {
-  body { padding: 10px; }
+  :root { --radius: 16px; }
+  body {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  /* Lighter backdrop on mobile GPUs */
+  body::before,
+  :root[data-theme="dark"] body::before {
+    background: linear-gradient(145deg, var(--bg1), var(--bg2));
+  }
   #game {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "top" "board" "chat" "players";
-    gap: 10px;
+    gap: 8px;
   }
-  #topbar { gap: 8px; }
-  #topbar .brand-mini { width: 100%; }
-  #topbar .logo { font-size: 24px; }
+  .theme-switch {
+    padding: 3px;
+    gap: 0;
+  }
+  .ts-label { display: none; }
+  .ts-track { width: 46px; height: 24px; }
+  .ts-thumb { width: 16px; height: 16px; }
+  :root[data-theme="dark"] .ts-thumb { transform: translateX(22px); }
   .brand-hero { gap: 10px; }
-  .brand-hero .brand-mark { width: 56px; height: 56px; border-radius: 15px; }
-  #chatPanel { height: 320px; }
-  .swatch { width: 28px; height: 28px; }
+  .brand-hero .brand-mark { width: 50px; height: 50px; border-radius: 14px; }
 }

@@ -1,0 +1,18 @@
+{
+  "name": "Doodle Dash – Draw & Guess",
+  "short_name": "Doodle Dash",
+  "description": "Real-time multiplayer draw and guess party game for friends.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#6355e8",
+  "theme_color": "#6355e8",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

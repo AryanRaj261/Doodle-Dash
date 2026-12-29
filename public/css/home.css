@@ -330,4 +330,6 @@
 @media (max-width: 440px) {
   .avatar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .info-card { padding: 16px; }
+  .home-card { padding: 14px 14px 18px; }
+  #playBtn, #createBtn, .join-row button { min-height: 44px; }
 }

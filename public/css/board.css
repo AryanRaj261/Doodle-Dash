@@ -8,6 +8,7 @@
   padding: 10px 14px;
 }
 #topbar .logo { font-size: 26px; }
+.btn-lbl-short { display: none; }
 .chip {
   font-family: var(--font-mono);
   border: 3px solid var(--line);
@@ -383,4 +384,149 @@
 
 @media (max-width: 420px) {
   .settings { grid-template-columns: 1fr; }
+}
+
+/* Mobile-optimized game board, compact topbar, expandable overlay & thumb toolbar */
+@media (max-width: 680px) {
+  #topbar {
+    padding: 7px 9px;
+    gap: 6px;
+  }
+  #topbar .brand-mini {
+    gap: 7px;
+  }
+  #topbar .brand-mini .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  #topbar .logo {
+    font-size: 20px;
+  }
+  .room-lbl,
+  .btn-lbl-full {
+    display: none;
+  }
+  .btn-lbl-short {
+    display: inline;
+  }
+  .chip {
+    padding: 3px 8px;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    border-width: 2.5px;
+  }
+  #roundInfo {
+    font-size: 13px;
+  }
+  #timer {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+    border-width: 2.5px;
+  }
+  #timer span {
+    width: 28px;
+    height: 28px;
+  }
+  #topbar .btn.small {
+    padding: 5px 9px;
+    font-size: 13px;
+    border-width: 2.5px;
+  }
+
+  #board { gap: 8px; }
+  #wordBar {
+    padding: 7px 10px;
+    min-height: 44px;
+    gap: 6px;
+  }
+  #wordLabel { font-size: 13px; }
+  #wordText { font-size: clamp(18px, 5vw, 24px); }
+  #wordText.blanks { letter-spacing: 3px; font-size: clamp(16px, 4.6vw, 22px); }
+  .wlen-pill { font-size: 12px; padding: 1px 6px; }
+
+  /* Expand overlay naturally on phones instead of trapping forms/podium in a tiny 255px canvas box */
+  #canvasWrap.has-overlay {
+    aspect-ratio: auto;
+    min-height: 320px;
+  }
+  #canvasWrap.has-overlay #canvas {
+    position: absolute;
+    inset: 0;
+  }
+  #canvasWrap.has-overlay #overlay {
+    position: relative;
+    min-height: 320px;
+    padding: 14px 12px;
+  }
+
+  .rate-btn {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  #rateBar {
+    top: 6px;
+    right: 6px;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form controls */
+  .settings select,
+  .settings textarea {
+    font-size: 16px;
+  }
+
+  /* Thumb-friendly compact mobile drawing toolbar */
+  #tools {
+    padding: 8px 9px;
+    gap: 7px;
+  }
+  #activeColor {
+    width: 32px;
+    height: 32px;
+    border-width: 2.5px;
+  }
+  #palette {
+    flex: 1 1 200px;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .swatch {
+    width: 100%;
+    height: 28px;
+    border-radius: 7px;
+  }
+  .color-pick {
+    width: 32px;
+    height: 32px;
+  }
+  .tool-sep { display: none; }
+  .sizes {
+    gap: 5px;
+  }
+  .size-btn {
+    width: 36px;
+    height: 36px;
+    border-width: 2.5px;
+  }
+  .tool-lbl { display: none; }
+  .tool-btn {
+    min-width: 40px;
+    height: 36px;
+    padding: 0 9px;
+    font-size: 16px;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  /* Podium & results compact mobile tuning */
+  .podium { gap: 8px; padding-top: 8px; }
+  .pod .avatar { width: 46px; height: 46px; }
+  .pod.p1 .avatar { width: 56px; height: 56px; }
+  .pod-name { font-size: 14px; }
+  .pod-block { font-size: 24px; }
+  .pod.p1 .pod-block { height: 78px; }
+  .pod.p2 .pod-block { height: 56px; }
+  .pod.p3 .pod-block { height: 42px; }
+  .gal-card { width: 112px; }
 }

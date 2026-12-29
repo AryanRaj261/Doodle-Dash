@@ -3,12 +3,12 @@ import { toast } from './ui/toast.js';
 import { initTheme } from './components/theme.js?v=2';
 import { createSound } from './components/sound.js';
 import { createConfetti } from './components/confetti.js?v=2';
-import { createHome } from './components/home.js?v=4';
-import { createCanvas } from './components/canvas.js?v=4';
+import { createHome } from './components/home.js?v=5';
+import { createCanvas } from './components/canvas.js?v=5';
 import { createPlayers } from './components/players.js?v=3';
-import { createChat } from './components/chat.js';
+import { createChat } from './components/chat.js?v=2';
 import { createSettings } from './components/settings.js';
-import { createOverlay } from './components/overlay.js?v=3';
+import { createOverlay } from './components/overlay.js?v=4';
 import { createReactions } from './components/reactions.js?v=2';
 
 // Initialize Vercel Web Analytics queue without inline script (keeps strict CSP script-src 'self').

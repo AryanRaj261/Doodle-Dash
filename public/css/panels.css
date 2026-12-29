@@ -188,3 +188,72 @@
   color: #f4f6ff;
   border-color: var(--accent);
 }
+
+@media (max-width: 680px) {
+  #reactBar {
+    padding: 6px 8px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  #reactBar::-webkit-scrollbar { display: none; }
+  #reactBar::before { display: none; }
+  .react-btn {
+    flex: none;
+    width: 40px;
+    height: 36px;
+    font-size: 20px;
+    border-width: 2.5px;
+  }
+
+  #chatPanel {
+    height: 225px;
+    padding: 10px;
+  }
+  #chatPanel .panel-title {
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  #messages li {
+    padding: 5px 8px;
+    font-size: 14px;
+  }
+  #chatForm input {
+    font-size: 16px;
+    padding: 8px 10px;
+  }
+
+  #playersPanel {
+    padding: 10px;
+  }
+  #playersPanel .panel-title {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  #playerList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .player {
+    padding: 6px 7px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .rank {
+    width: 18px;
+    font-size: 12px;
+  }
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-width: 2px;
+    font-size: 13px;
+  }
+  .pname { font-size: 13px; }
+  .pscore { font-size: 11.5px; }
+  .badges { font-size: 14px; }
+  .kick-btn { width: 22px; height: 22px; font-size: 11px; }
+}

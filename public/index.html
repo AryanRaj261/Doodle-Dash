@@ -3,16 +3,22 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#6c5ce7" />
+  <meta name="theme-color" content="#6355e8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Doodle Dash" />
   <title>Doodle Dash – Draw &amp; Guess</title>
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="apple-touch-icon" href="/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=JetBrains+Mono:wght@700&family=Nunito:wght@600;800&display=swap" />
-  <link rel="stylesheet" href="/css/theme.css?v=8" />
-  <link rel="stylesheet" href="/css/home.css?v=8" />
-  <link rel="stylesheet" href="/css/board.css?v=8" />
-  <link rel="stylesheet" href="/css/panels.css?v=8" />
+  <link rel="stylesheet" href="/css/theme.css?v=9" />
+  <link rel="stylesheet" href="/css/home.css?v=9" />
+  <link rel="stylesheet" href="/css/board.css?v=9" />
+  <link rel="stylesheet" href="/css/panels.css?v=9" />
 </head>
 <body>
   <!-- ================= Home ================= -->
@@ -144,8 +150,8 @@
         <img class="brand-mark" src="/logo.svg" alt="" width="38" height="38" aria-hidden="true" />
         <h1 class="logo"><span>Doodle</span> <span>Dash</span></h1>
       </div>
-      <span>Room <span id="roomCode" class="chip">-----</span></span>
-      <button id="copyBtn" class="btn small" type="button">📋 Copy invite link</button>
+      <span class="room-pill"><span class="room-lbl">Room </span><span id="roomCode" class="chip">-----</span></span>
+      <button id="copyBtn" class="btn small" type="button" aria-label="Copy invite link"><span class="btn-ico">📋</span> <span class="btn-lbl-full">Copy invite link</span><span class="btn-lbl-short">Invite</span></button>
       <span id="roundInfo"></span>
       <div id="timer" title="Time left"><span id="timerText">–</span></div>
       <button id="themeBtn" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Switch light / dark mode">
@@ -231,12 +237,12 @@
         <div class="tool-sep"></div>
         <div class="sizes" id="sizes"></div>
         <div class="tool-sep"></div>
-        <button id="brushBtn" class="btn small white tool-btn" type="button" title="Brush (B)">🖌️ Brush</button>
-        <button id="fillBtn" class="btn small white tool-btn" type="button" title="Fill bucket (F)">🪣 Fill</button>
-        <button id="eraserBtn" class="btn small white tool-btn" type="button" title="Eraser (E)">🧽 Eraser</button>
-        <button id="undoBtn" class="btn small white tool-btn" type="button" title="Undo (Ctrl/⌘ + Z)">↩️ Undo</button>
-        <button id="redoBtn" class="btn small white tool-btn" type="button" title="Redo (Ctrl/⌘ + Y)">↪️ Redo</button>
-        <button id="clearBtn" class="btn small pink tool-btn" type="button">🗑️ Clear</button>
+        <button id="brushBtn" class="btn small white tool-btn" type="button" title="Brush (B)" aria-label="Brush"><span>🖌️</span><span class="tool-lbl"> Brush</span></button>
+        <button id="fillBtn" class="btn small white tool-btn" type="button" title="Fill bucket (F)" aria-label="Fill bucket"><span>🪣</span><span class="tool-lbl"> Fill</span></button>
+        <button id="eraserBtn" class="btn small white tool-btn" type="button" title="Eraser (E)" aria-label="Eraser"><span>🧽</span><span class="tool-lbl"> Eraser</span></button>
+        <button id="undoBtn" class="btn small white tool-btn" type="button" title="Undo (Ctrl/⌘ + Z)" aria-label="Undo"><span>↩️</span><span class="tool-lbl"> Undo</span></button>
+        <button id="redoBtn" class="btn small white tool-btn" type="button" title="Redo (Ctrl/⌘ + Y)" aria-label="Redo"><span>↪️</span><span class="tool-lbl"> Redo</span></button>
+        <button id="clearBtn" class="btn small pink tool-btn" type="button" title="Clear canvas" aria-label="Clear canvas"><span>🗑️</span><span class="tool-lbl"> Clear</span></button>
       </div>
       <div id="reactBar" class="card" aria-label="Reactions"></div>
     </section>
@@ -253,7 +259,7 @@
 
   <canvas id="confetti" aria-hidden="true"></canvas>
   <script src="/socket.io/socket.io.js"></script>
-  <script type="module" src="/js/main.js?v=5"></script>
+  <script type="module" src="/js/main.js?v=6"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

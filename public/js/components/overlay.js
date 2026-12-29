@@ -2,6 +2,7 @@ import { $, store, avatarColor, fillAvatarEl } from '../state.js';
 import { toast } from '../ui/toast.js';
 
 export function createOverlay(socket, settingsUI, downloadCanvas) {
+  const canvasWrap = $('canvasWrap');
   const overlay = $('overlay');
   const overlayTitle = $('overlayTitle');
   const overlayText = $('overlayText');
@@ -282,11 +283,13 @@ export function createOverlay(socket, settingsUI, downloadCanvas) {
 
     if (state.phase === 'drawing') {
       overlay.classList.add('hidden');
+      if (canvasWrap) canvasWrap.classList.remove('has-overlay');
       renderedOverKey = '';
       showOverSettings = false;
       return;
     }
     overlay.classList.remove('hidden');
+    if (canvasWrap) canvasWrap.classList.add('has-overlay');
 
     if (state.phase !== 'choosing') renderedChoicesKey = '';
     if (state.phase !== 'over') {

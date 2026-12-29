@@ -17,7 +17,9 @@ export function createHome(socket, onJoined) {
   const presetCode = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   if (presetCode) codeInput.value = presetCode;
   try { nameInput.value = localStorage.getItem('dd-name') || ''; } catch (e) {}
-  (presetCode && nameInput.value ? codeInput : nameInput).focus();
+  if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) {
+    (presetCode && nameInput.value ? codeInput : nameInput).focus();
+  }
 
   try {
     const savedAv = localStorage.getItem('dd-avatar');
