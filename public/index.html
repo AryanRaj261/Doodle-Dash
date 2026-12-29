@@ -9,66 +9,121 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap" />
-  <link rel="stylesheet" href="/css/theme.css?v=6" />
-  <link rel="stylesheet" href="/css/home.css?v=6" />
-  <link rel="stylesheet" href="/css/board.css?v=6" />
-  <link rel="stylesheet" href="/css/panels.css?v=6" />
+  <link rel="stylesheet" href="/css/theme.css?v=7" />
+  <link rel="stylesheet" href="/css/home.css?v=7" />
+  <link rel="stylesheet" href="/css/board.css?v=7" />
+  <link rel="stylesheet" href="/css/panels.css?v=7" />
 </head>
 <body>
   <!-- ================= Home ================= -->
-  <main id="home" class="card">
-    <div class="home-top">
-      <button id="themeBtnHome" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Switch light / dark mode">
-        <span class="ts-track" aria-hidden="true">
-          <span class="ts-icon ts-sun">☀️</span>
-          <span class="ts-icon ts-moon">🌙</span>
-          <span class="ts-thumb"></span>
-        </span>
-        <span class="ts-label">Light</span>
-      </button>
-    </div>
-    <div class="brand-hero">
-      <img class="brand-mark" src="/logo.svg" alt="Doodle Dash logo" width="68" height="68" />
-      <div class="brand-copy">
-        <h1 class="logo"><span>Doodle</span> <span>Dash</span></h1>
-        <span class="brand-swoosh" aria-hidden="true"></span>
+  <main id="home">
+    <section class="home-card card">
+      <div class="home-header">
+        <div class="brand-hero">
+          <img class="brand-mark" src="/logo.svg" alt="Doodle Dash logo" width="60" height="60" />
+          <div class="brand-copy">
+            <h1 class="logo"><span>Doodle</span> <span>Dash</span></h1>
+            <span class="brand-swoosh" aria-hidden="true"></span>
+          </div>
+        </div>
+        <button id="themeBtnHome" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Switch light / dark mode">
+          <span class="ts-track" aria-hidden="true">
+            <span class="ts-icon ts-sun">☀️</span>
+            <span class="ts-icon ts-moon">🌙</span>
+            <span class="ts-thumb"></span>
+          </span>
+          <span class="ts-label">Light</span>
+        </button>
       </div>
-    </div>
-    <p class="tagline">Draw it. Guess it. Win it. 🎨</p>
-    <div class="field">
-      <label for="nameInput">Your name</label>
-      <input id="nameInput" type="text" maxlength="16" autocomplete="nickname" placeholder="e.g. Picasso" />
-    </div>
-    <div class="field">
-      <div class="av-head">
-        <label>Pick your character</label>
-        <button id="randomAvatarBtn" class="btn small white" type="button">🎲 Random</button>
-      </div>
-      <div id="avatarShowcase" class="av-showcase">
-        <div id="avatarPreview" class="av-preview"></div>
-        <div class="av-meta">
-          <div id="avatarName" class="av-name"></div>
-          <div id="avatarBio" class="av-bio"></div>
+      <p class="tagline">Draw it. Guess it. Win it. 🎨</p>
+
+      <div class="home-grid">
+        <div class="home-col">
+          <div class="field">
+            <label for="nameInput">Your name</label>
+            <input id="nameInput" type="text" maxlength="16" autocomplete="nickname" placeholder="e.g. Picasso" />
+          </div>
+          <div class="field field-last">
+            <div class="av-head">
+              <label>Pick your character</label>
+              <button id="randomAvatarBtn" class="btn small white" type="button">🎲 Random</button>
+            </div>
+            <div id="avatarShowcase" class="av-showcase">
+              <div id="avatarPreview" class="av-preview"></div>
+              <div class="av-meta">
+                <div id="avatarName" class="av-name"></div>
+                <div id="avatarBio" class="av-bio"></div>
+              </div>
+            </div>
+            <div id="avatarPicker" class="avatar-grid" role="radiogroup" aria-label="Character avatar"></div>
+          </div>
+        </div>
+
+        <div class="home-col home-col-actions">
+          <button id="playBtn" class="btn green" type="button">▶ Play!</button>
+          <button id="createBtn" class="btn blue" type="button">Create Private Room</button>
+          <div class="divider">or join a friend</div>
+          <form id="joinForm" class="join-row">
+            <input id="codeInput" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code" />
+            <button class="btn blue" type="submit">Join</button>
+          </form>
+          <p id="homeError" class="error" role="alert"></p>
+          <section id="publicRoomsBox">
+            <div class="pub-head">
+              <span>🌐 Public rooms</span>
+              <button id="refreshRoomsBtn" class="btn small white" type="button">↻ Refresh</button>
+            </div>
+            <ul id="publicRoomsList"></ul>
+          </section>
         </div>
       </div>
-      <div id="avatarPicker" class="avatar-grid" role="radiogroup" aria-label="Character avatar"></div>
-    </div>
-    <button id="playBtn" class="btn green" type="button">▶ Play!</button>
-    <button id="createBtn" class="btn blue" type="button">Create Private Room</button>
-    <div class="divider">or join a friend</div>
-    <form id="joinForm" class="join-row">
-      <input id="codeInput" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code" />
-      <button class="btn blue" type="submit">Join</button>
-    </form>
-    <p id="homeError" class="error" role="alert"></p>
-    <section id="publicRoomsBox">
-      <div class="pub-head">
-        <span>🌐 Public rooms</span>
-        <button id="refreshRoomsBtn" class="btn small white" type="button">↻ Refresh</button>
-      </div>
-      <ul id="publicRoomsList"></ul>
     </section>
-    <p class="how">2–8 players take turns drawing a secret word. Everyone else races to guess it in the chat. Faster guesses score more points!</p>
+
+    <div class="home-info-grid">
+      <section class="info-card card" aria-labelledby="aboutTitle">
+        <h2 id="aboutTitle" class="info-title">🎨 About Doodle Dash</h2>
+        <p class="info-lead">
+          <strong>Doodle Dash</strong> is a fast, playful multiplayer drawing &amp; guessing party game built for quick rounds with friends right in your browser — no downloads or sign-up needed.
+        </p>
+        <p class="info-copy">
+          Create a private room for game night or jump into a public lobby, sketch with a 24-colour palette, fill bucket, and smooth brushes, react live with floating emojis, and celebrate at the end with an animated winner podium, superlative Match Awards, and a downloadable Match Gallery.
+        </p>
+        <ul class="feature-pills" aria-label="Game highlights">
+          <li>👥 2–8 Players</li>
+          <li>🎭 12 3D Avatars</li>
+          <li>📚 7 Word Packs &amp; Custom Words</li>
+          <li>🏆 Podium &amp; Match Awards</li>
+          <li>🖼️ Downloadable Gallery</li>
+          <li>📱 Desktop &amp; Mobile</li>
+        </ul>
+      </section>
+
+      <section class="info-card card" aria-labelledby="rulesTitle">
+        <h2 id="rulesTitle" class="info-title">📜 How to Play &amp; Rules</h2>
+        <ol class="rules-list">
+          <li>
+            <span class="rule-num">1</span>
+            <div><strong>Pick a Secret Word:</strong> On your turn, choose 1 of the word options within 10 seconds before one is auto-picked.</div>
+          </li>
+          <li>
+            <span class="rule-num">2</span>
+            <div><strong>Draw — Don't Spell:</strong> Sketch clues using the brush, fill bucket, and eraser. Avoid writing letters or numbers on the canvas.</div>
+          </li>
+          <li>
+            <span class="rule-num">3</span>
+            <div><strong>Race to Guess:</strong> Type guesses in chat! Progressive letter hints unlock as time runs low, and correct guesses stay hidden from others.</div>
+          </li>
+          <li>
+            <span class="rule-num">4</span>
+            <div><strong>Earn Points:</strong> Guessers earn <strong>50 + seconds left</strong> (with an <strong>⚡ First!</strong> bonus callout), and the drawer earns <strong>+25 pts</strong> for every correct guess.</div>
+          </li>
+          <li>
+            <span class="rule-num">5</span>
+            <div><strong>Keep It Fair &amp; Fun:</strong> Don't reveal the word in chat after guessing, keep names and drawings friendly, and aim for the 👑 top spot!</div>
+          </li>
+        </ol>
+      </section>
+    </div>
   </main>
 
   <!-- ================= Game ================= -->
