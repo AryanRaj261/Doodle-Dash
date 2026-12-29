@@ -11,6 +11,9 @@ import { createSettings } from './components/settings.js';
 import { createOverlay } from './components/overlay.js?v=2';
 import { createReactions } from './components/reactions.js';
 
+// Initialize Vercel Web Analytics queue without inline script (keeps strict CSP script-src 'self').
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+
 const socket = window.io({
   autoConnect: true,
   transports: ['websocket']

@@ -55,6 +55,9 @@ app.get('/health', (req, res) => {
   res.json({ ok: true, rooms: rooms.size, uptime: Math.round(process.uptime()) });
 });
 app.get('/api/rooms', (req, res) => res.json({ rooms: listPublicRooms() }));
+if (!process.env.VERCEL) {
+  app.get('/_vercel/insights/script.js', (req, res) => res.type('application/javascript').send(''));
+}
 
 // Lightweight, rate-limited client error reporting endpoint
 app.post('/api/client-error', (req, res) => {
