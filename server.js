@@ -46,8 +46,12 @@ app.use((req, res, next) => {
 // No build step / content hashes, so always revalidate static assets via ETag (fast 304 when unchanged).
 app.use(express.static(path.join(__dirname, 'public'), {
   etag: true,
-  setHeaders(res) {
-    res.setHeader('Cache-Control', 'no-cache');
+  setHeaders(res, filePath) {
+    if (filePath.includes(`${path.sep}avatars${path.sep}`)) {
+      res.setHeader('Cache-Control', 'public, max-age=604800');
+    } else {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
   }
 }));
 

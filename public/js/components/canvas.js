@@ -4,7 +4,7 @@ import { toast } from '../ui/toast.js';
 
 export function createCanvas(socket) {
   const canvas = $('canvas');
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const ctx = canvas.getContext('2d');
   const tools = $('tools');
   const palette = $('palette');
   const sizesEl = $('sizes');
@@ -27,6 +27,39 @@ export function createCanvas(socket) {
   let drawing = false;
   let last = null;
   let outBuffer = [];
+  let flushTimer = null;
+  let canvasRect = null;
+  let rectDirty = true;
+  let cursorRaf = 0;
+  let cursorX = 0;
+  let cursorY = 0;
+  let cursorVisible = false;
+
+  function invalidateRect() {
+    rectDirty = true;
+  }
+  function getCanvasRect() {
+    if (rectDirty || !canvasRect || !canvasRect.width) {
+      canvasRect = canvas.getBoundingClientRect();
+      rectDirty = false;
+    }
+    return canvasRect;
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(invalidateRect).observe(canvas);
+  }
+  window.addEventListener('resize', invalidateRect, { passive: true });
+  window.addEventListener('scroll', invalidateRect, { passive: true });
+
+  function syncCursorAppearance() {
+    const r = getCanvasRect();
+    const eff = tool === 'eraser' ? Math.max(size, 12) * 1.5 : size;
+    const d = Math.max(6, eff * ((r.width || BASE_WIDTH) / BASE_WIDTH));
+    brushCursor.style.width = d + 'px';
+    brushCursor.style.height = d + 'px';
+    brushCursor.style.background = tool === 'eraser' ? '' : color + '44';
+    brushCursor.classList.toggle('erasing', tool === 'eraser');
+  }
 
   COLORS.forEach(c => {
     const b = document.createElement('button');
@@ -113,7 +146,12 @@ export function createCanvas(socket) {
     brushBtn.classList.toggle('active', tool === 'brush');
     fillBtn.classList.toggle('active', tool === 'fill');
     canvas.classList.toggle('fill-mode', tool === 'fill');
-    if (tool === 'fill') brushCursor.style.display = 'none';
+    if (tool === 'fill') {
+      brushCursor.style.display = 'none';
+      cursorVisible = false;
+    } else if (canDraw()) {
+      syncCursorAppearance();
+    }
   }
   updateTools();
 
@@ -261,10 +299,18 @@ export function createCanvas(socket) {
   clearCanvas();
 
   function pointerPos(e) {
-    const r = canvas.getBoundingClientRect();
+    const r = getCanvasRect();
     const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
     return { x, y };
+  }
+
+  function scheduleFlush() {
+    if (flushTimer) return;
+    flushTimer = setTimeout(() => {
+      flushTimer = null;
+      flush();
+    }, 35);
   }
 
   function addSeg(a, b) {
@@ -278,19 +324,24 @@ export function createCanvas(socket) {
     drawSeg(seg);
     outBuffer.push(seg);
     if (outBuffer.length >= 48) flush();
+    else scheduleFlush();
   }
 
   function flush() {
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
     if (!outBuffer.length) return;
     if (canDraw()) socket.emit('draw', outBuffer);
     outBuffer = [];
   }
-  setInterval(flush, 40);
 
   canvas.addEventListener('pointerdown', e => {
     if (!canDraw()) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
+    invalidateRect();
     strokeId++;
     if (tool === 'fill') {
       const p = pointerPos(e);
@@ -307,18 +358,23 @@ export function createCanvas(socket) {
   });
 
   canvas.addEventListener('pointermove', e => {
-    if (!drawing) return;
-    if (!canDraw()) { drawing = false; return; }
-    e.preventDefault();
-    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-    for (const ev of (events.length ? events : [e])) {
-      const p = pointerPos(ev);
-      const dx = (p.x - last.x) * canvas.width;
-      const dy = (p.y - last.y) * canvas.height;
-      if (dx * dx + dy * dy < 2.25) continue;
-      addSeg(last, p);
-      last = p;
+    if (drawing) {
+      if (!canDraw()) {
+        drawing = false;
+      } else {
+        e.preventDefault();
+        const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+        for (const ev of (events.length ? events : [e])) {
+          const p = pointerPos(ev);
+          const dx = (p.x - last.x) * canvas.width;
+          const dy = (p.y - last.y) * canvas.height;
+          if (dx * dx + dy * dy < 2.25) continue;
+          addSeg(last, p);
+          last = p;
+        }
+      }
     }
+    updateBrushCursor(e);
   });
 
   const stop = () => { if (drawing) { drawing = false; flush(); } };
@@ -327,26 +383,41 @@ export function createCanvas(socket) {
   canvas.addEventListener('lostpointercapture', stop);
   canvas.addEventListener('contextmenu', e => { if (canDraw()) e.preventDefault(); });
 
-  function updateBrushCursor(e) {
-    if (!canDraw() || tool === 'fill' || e.pointerType === 'touch') {
-      brushCursor.style.display = 'none';
-      return;
-    }
-    const r = canvas.getBoundingClientRect();
-    const eff = tool === 'eraser' ? Math.max(size, 12) * 1.5 : size;
-    const d = Math.max(6, eff * (r.width / BASE_WIDTH));
-    brushCursor.style.display = 'block';
-    brushCursor.style.width = d + 'px';
-    brushCursor.style.height = d + 'px';
-    brushCursor.style.left = (e.clientX - r.left) + 'px';
-    brushCursor.style.top = (e.clientY - r.top) + 'px';
-    brushCursor.style.background = tool === 'eraser' ? '' : color + '44';
-    brushCursor.classList.toggle('erasing', tool === 'eraser');
+  function paintCursor() {
+    cursorRaf = 0;
+    if (!cursorVisible) return;
+    brushCursor.style.transform = 'translate3d(' + cursorX + 'px,' + cursorY + 'px,0) translate(-50%,-50%)';
   }
 
-  canvas.addEventListener('pointermove', updateBrushCursor);
-  canvas.addEventListener('pointerenter', updateBrushCursor);
-  canvas.addEventListener('pointerleave', () => { brushCursor.style.display = 'none'; });
+  function updateBrushCursor(e) {
+    if (!canDraw() || tool === 'fill' || e.pointerType === 'touch') {
+      if (cursorVisible) {
+        brushCursor.style.display = 'none';
+        cursorVisible = false;
+      }
+      return;
+    }
+    const r = getCanvasRect();
+    cursorX = e.clientX - r.left;
+    cursorY = e.clientY - r.top;
+    if (!cursorVisible) {
+      syncCursorAppearance();
+      brushCursor.style.display = 'block';
+      cursorVisible = true;
+    }
+    if (!cursorRaf) cursorRaf = requestAnimationFrame(paintCursor);
+  }
+
+  canvas.addEventListener('pointerenter', e => {
+    invalidateRect();
+    updateBrushCursor(e);
+  });
+  canvas.addEventListener('pointerleave', () => {
+    if (cursorVisible) {
+      brushCursor.style.display = 'none';
+      cursorVisible = false;
+    }
+  });
 
   function syncToolbar(state) {
     const mine = canDraw();
@@ -357,7 +428,12 @@ export function createCanvas(socket) {
     if (!mine) {
       drawing = false;
       outBuffer = [];
+      if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
       brushCursor.style.display = 'none';
+      cursorVisible = false;
+    } else {
+      invalidateRect();
+      syncCursorAppearance();
     }
     updateHistoryButtons(!!state.canUndo, !!state.canRedo);
   }
@@ -365,7 +441,9 @@ export function createCanvas(socket) {
   function reset() {
     drawing = false;
     outBuffer = [];
+    if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
     brushCursor.style.display = 'none';
+    cursorVisible = false;
   }
 
   function snapshot() {

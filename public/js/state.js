@@ -21,6 +21,7 @@ export function fillAvatarEl(el, avatarId, name) {
     img.className = 'avatar-img';
     img.src = '/avatars/' + avatarId + '.png';
     img.alt = name ? name + ' avatar' : avatarId;
+    img.decoding = 'async';
     img.draggable = false;
     el.appendChild(img);
     el.classList.add('has-img');

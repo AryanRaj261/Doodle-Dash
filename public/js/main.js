@@ -2,9 +2,9 @@ import { $, store, canDraw, saveSession, clearSession, loadSession } from './sta
 import { toast } from './ui/toast.js';
 import { initTheme } from './components/theme.js?v=2';
 import { createSound } from './components/sound.js';
-import { createConfetti } from './components/confetti.js';
-import { createHome } from './components/home.js?v=2';
-import { createCanvas } from './components/canvas.js?v=2';
+import { createConfetti } from './components/confetti.js?v=2';
+import { createHome } from './components/home.js?v=3';
+import { createCanvas } from './components/canvas.js?v=3';
 import { createPlayers } from './components/players.js?v=2';
 import { createChat } from './components/chat.js';
 import { createSettings } from './components/settings.js';
@@ -208,23 +208,49 @@ function renderWord(state) {
   }
 }
 
+let lastTimerLabel = '';
+let lastTimerPct = '';
+let lastTimerUrgent = false;
+
 function updateTimer() {
+  if (!store.inRoom) return;
   const state = store.state;
   if (!state || !['choosing', 'drawing', 'break'].includes(state.phase)) {
-    timerText.textContent = '–';
-    timerEl.style.setProperty('--p', '100%');
-    timerEl.classList.remove('urgent');
+    if (lastTimerLabel !== '–') {
+      lastTimerLabel = '–';
+      timerText.textContent = '–';
+    }
+    if (lastTimerPct !== '100%') {
+      lastTimerPct = '100%';
+      timerEl.style.setProperty('--p', '100%');
+    }
+    if (lastTimerUrgent) {
+      lastTimerUrgent = false;
+      timerEl.classList.remove('urgent');
+    }
     return;
   }
   const left = Math.max(0, Math.ceil((store.timerEnd - performance.now()) / 1000));
-  timerText.textContent = left;
+  const label = String(left);
+  if (label !== lastTimerLabel) {
+    lastTimerLabel = label;
+    timerText.textContent = label;
+  }
   if (state.phase === 'drawing' && left <= 10 && left > 0 && left !== store.lastTick) Sound.play('tick');
   store.lastTick = left;
   const total = state.phase === 'drawing'
     ? state.turnSeconds
     : state.phase === 'choosing' ? state.chooseSeconds : state.breakSeconds;
-  timerEl.style.setProperty('--p', Math.min(100, (left / total) * 100) + '%');
-  timerEl.classList.toggle('urgent', state.phase === 'drawing' && left <= 10);
+  const pct = Math.min(100, Math.round((left / total) * 100)) + '%';
+  if (pct !== lastTimerPct) {
+    lastTimerPct = pct;
+    timerEl.style.setProperty('--p', pct);
+  }
+  const urgent = state.phase === 'drawing' && left <= 10;
+  if (urgent !== lastTimerUrgent) {
+    lastTimerUrgent = urgent;
+    timerEl.classList.toggle('urgent', urgent);
+  }
 }
 setInterval(updateTimer, 250);
 

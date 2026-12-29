@@ -26,16 +26,25 @@ export function createConfetti() {
       cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
       cx.restore();
     }
-    raf = parts.length ? requestAnimationFrame(step) : null;
+    if (parts.length) {
+      raf = requestAnimationFrame(step);
+    } else {
+      raf = null;
+      // Release full-screen GPU backing buffer when idle
+      cv.width = 0;
+      cv.height = 0;
+    }
   }
 
   return {
     burst(n, ox, oy) {
       if (reduce) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      if (cv.width !== innerWidth * dpr) {
-        cv.width = innerWidth * dpr;
-        cv.height = innerHeight * dpr;
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      const targetW = Math.round(innerWidth * dpr);
+      const targetH = Math.round(innerHeight * dpr);
+      if (cv.width !== targetW || cv.height !== targetH) {
+        cv.width = targetW;
+        cv.height = targetH;
       }
       const x = (ox == null ? 0.5 : ox) * cv.width;
       const y = (oy == null ? 0.4 : oy) * cv.height;

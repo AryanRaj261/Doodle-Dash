@@ -33,6 +33,7 @@ export function createHome(socket, onJoined) {
     const img = document.createElement('img');
     img.src = '/avatars/' + item.id + '.png';
     img.alt = item.name;
+    img.decoding = 'async';
     img.draggable = false;
     avatarPreview.appendChild(img);
     if (animate) {
@@ -62,6 +63,7 @@ export function createHome(socket, onJoined) {
     img.src = '/avatars/' + item.id + '.png';
     img.alt = item.name;
     img.loading = 'lazy';
+    img.decoding = 'async';
     img.draggable = false;
     b.appendChild(img);
     b.addEventListener('click', () => selectAvatar(item.id, true));
