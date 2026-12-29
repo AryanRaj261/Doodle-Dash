@@ -331,12 +331,13 @@ function registerSocketHandlers(io, engine) {
       if (!clean.length) return;
       if (drawRateLimited(player, clean.length)) return;
       if (room.strokes.length + clean.length > MAX_SEGMENTS_PER_TURN) return;
+      const historyChanged = room.strokes.length === 0 || room.redoStack.length > 0;
       room.fills += fills;
       for (const seg of clean) room.strokes.push(seg);
       room.redoStack = [];
       touchRoom(room);
       socket.to(room.code).emit('draw', clean);
-      engine.emitHistory(room);
+      if (historyChanged) engine.emitHistory(room);
     }, 'draw'));
 
     socket.on('undo', safe(() => {

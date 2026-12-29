@@ -27,6 +27,8 @@ export function createCanvas(socket) {
   let drawing = false;
   let last = null;
   let outBuffer = [];
+  let pendingDraw = [];
+  let drawRaf = 0;
   let flushTimer = null;
   let canvasRect = null;
   let rectDirty = true;
@@ -34,6 +36,8 @@ export function createCanvas(socket) {
   let cursorX = 0;
   let cursorY = 0;
   let cursorVisible = false;
+  let thumbCanvas = null;
+  let thumbCtx = null;
 
   function invalidateRect() {
     rectDirty = true;
@@ -121,6 +125,7 @@ export function createCanvas(socket) {
   clearBtn.addEventListener('click', () => {
     if (!canDraw()) return;
     outBuffer = [];
+    pendingDraw = [];
     clearCanvas();
     socket.emit('clear');
   });
@@ -192,14 +197,17 @@ export function createCanvas(socket) {
     const tr = d[s0], tg = d[s0 + 1], tb = d[s0 + 2];
     if (Math.abs(tr - fr) + Math.abs(tg - fg) + Math.abs(tb - fb) < 6) return;
     const TOL = 110;
-    const seen = new Uint8Array(W * H);
+    const totalPx = W * H;
+    const seen = new Uint8Array(totalPx);
+    const stack = new Int32Array(totalPx);
+    let sp = 0;
     const match = p => {
       const i = p * 4;
       return Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) <= TOL;
     };
-    const stack = [sy * W + sx];
-    while (stack.length) {
-      let p = stack.pop();
+    stack[sp++] = sy * W + sx;
+    while (sp > 0) {
+      let p = stack[--sp];
       if (seen[p]) continue;
       let x = p % W;
       const y = (p - x) / W;
@@ -211,11 +219,11 @@ export function createCanvas(socket) {
         d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
         if (y > 0) {
           const q = p - W;
-          if (!seen[q] && match(q)) { if (!up) { stack.push(q); up = true; } } else up = false;
+          if (!seen[q] && match(q)) { if (!up) { stack[sp++] = q; up = true; } } else up = false;
         }
         if (y < H - 1) {
           const q = p + W;
-          if (!seen[q] && match(q)) { if (!down) { stack.push(q); down = true; } } else down = false;
+          if (!seen[q] && match(q)) { if (!down) { stack[sp++] = q; down = true; } } else down = false;
         }
         x++; p++;
       }
@@ -313,6 +321,14 @@ export function createCanvas(socket) {
     }, 35);
   }
 
+  function flushLocalDraw() {
+    drawRaf = 0;
+    if (!pendingDraw.length) return;
+    const batch = pendingDraw;
+    pendingDraw = [];
+    drawBatch(batch);
+  }
+
   function addSeg(a, b) {
     const seg = {
       x0: +a.x.toFixed(4), y0: +a.y.toFixed(4),
@@ -321,7 +337,8 @@ export function createCanvas(socket) {
       w: tool === 'eraser' ? Math.max(size, 12) * 1.5 : size,
       i: strokeId
     };
-    drawSeg(seg);
+    pendingDraw.push(seg);
+    if (!drawRaf) drawRaf = requestAnimationFrame(flushLocalDraw);
     outBuffer.push(seg);
     if (outBuffer.length >= 48) flush();
     else scheduleFlush();
@@ -368,7 +385,7 @@ export function createCanvas(socket) {
           const p = pointerPos(ev);
           const dx = (p.x - last.x) * canvas.width;
           const dy = (p.y - last.y) * canvas.height;
-          if (dx * dx + dy * dy < 2.25) continue;
+          if (dx * dx + dy * dy < 9) continue;
           addSeg(last, p);
           last = p;
         }
@@ -377,7 +394,13 @@ export function createCanvas(socket) {
     updateBrushCursor(e);
   });
 
-  const stop = () => { if (drawing) { drawing = false; flush(); } };
+  const stop = () => {
+    if (drawing) {
+      drawing = false;
+      flushLocalDraw();
+      flush();
+    }
+  };
   canvas.addEventListener('pointerup', stop);
   canvas.addEventListener('pointercancel', stop);
   canvas.addEventListener('lostpointercapture', stop);
@@ -447,7 +470,19 @@ export function createCanvas(socket) {
   }
 
   function snapshot() {
-    try { return canvas.toDataURL('image/png'); } catch (e) { return null; }
+    try {
+      flushLocalDraw();
+      if (!thumbCanvas) {
+        thumbCanvas = document.createElement('canvas');
+        thumbCanvas.width = 400;
+        thumbCanvas.height = 300;
+        thumbCtx = thumbCanvas.getContext('2d');
+      }
+      thumbCtx.drawImage(canvas, 0, 0, 400, 300);
+      return thumbCanvas.toDataURL('image/jpeg', 0.84);
+    } catch (e) {
+      return null;
+    }
   }
 
   return {

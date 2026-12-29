@@ -113,10 +113,10 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   background: var(--yellow);
   color: #1e2238;
   box-shadow: 0 4px 0 var(--shadow-color);
-  transition: transform .08s ease, box-shadow .08s ease, filter .15s ease, background-color .2s ease, border-color .2s ease;
+  transition: transform .08s ease, box-shadow .08s ease;
   white-space: nowrap;
 }
-.btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
 .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow-color); }
 .btn.pink { background: var(--pink); color: #fff; }
 .btn.green { background: var(--green); color: #fff; }

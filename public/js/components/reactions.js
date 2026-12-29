@@ -35,7 +35,7 @@ export function createReactions(socket, Sound) {
     el.append(e, n);
     floaters.appendChild(el);
     setTimeout(() => el.remove(), 2700);
-    while (floaters.children.length > 30) floaters.removeChild(floaters.firstChild);
+    while (floaters.children.length > 16) floaters.removeChild(floaters.firstChild);
     Sound.play('pop');
   }
 

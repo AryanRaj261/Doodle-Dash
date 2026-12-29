@@ -31,7 +31,7 @@ export function createHome(socket, onJoined) {
 
     avatarPreview.textContent = '';
     const img = document.createElement('img');
-    img.src = '/avatars/' + item.id + '.png';
+    img.src = '/avatars/' + item.id + '.jpg';
     img.alt = item.name;
     img.decoding = 'async';
     img.draggable = false;
@@ -60,7 +60,7 @@ export function createHome(socket, onJoined) {
     b.title = item.name;
     b.setAttribute('aria-label', item.name);
     const img = document.createElement('img');
-    img.src = '/avatars/' + item.id + '.png';
+    img.src = '/avatars/' + item.id + '.jpg';
     img.alt = item.name;
     img.loading = 'lazy';
     img.decoding = 'async';

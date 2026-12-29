@@ -4,6 +4,75 @@ import { toast } from '../ui/toast.js';
 export function createPlayers(socket) {
   const playerList = $('playerList');
   const playerCount = $('playerCount');
+  const rows = new Map();
+
+  function createRow(p) {
+    const li = document.createElement('li');
+    li.dataset.pid = p.id;
+
+    const rank = document.createElement('span');
+    rank.className = 'rank';
+
+    const av = document.createElement('span');
+    av.className = 'avatar';
+    av.style.background = avatarColor(p.name);
+    fillAvatarEl(av, p.avatar, p.name);
+
+    const info = document.createElement('div');
+    info.className = 'pinfo';
+    const nm = document.createElement('div');
+    nm.className = 'pname';
+    const sc = document.createElement('div');
+    sc.className = 'pscore';
+    const scPts = document.createElement('span');
+    const scGain = document.createElement('span');
+    scGain.className = 'gain';
+    sc.append(scPts, scGain);
+
+    const off = document.createElement('div');
+    off.className = 'offline-tag hidden';
+    off.textContent = '⏳ reconnecting…';
+
+    const ty = document.createElement('div');
+    ty.className = 'typing hidden';
+
+    info.append(nm, sc, off, ty);
+
+    const badges = document.createElement('span');
+    badges.className = 'badges';
+
+    const actBtn = document.createElement('button');
+    actBtn.type = 'button';
+    actBtn.className = 'kick-btn hidden';
+
+    li.append(rank, av, info, badges, actBtn);
+
+    const ref = {
+      li, rank, av, nm, scPts, scGain, off, ty, badges, actBtn,
+      avatar: p.avatar,
+      name: p.name,
+      actionMode: ''
+    };
+
+    actBtn.addEventListener('click', () => {
+      if (ref.actionMode === 'kick') {
+        if (!window.confirm('Remove ' + ref.name + ' from the room?')) return;
+        socket.emit('kickPlayer', p.id, res => {
+          if (res && res.error) toast(res.error);
+          else if (res && res.ok) toast('Removed ' + ref.name);
+        });
+      } else if (ref.actionMode === 'vote') {
+        if (!window.confirm('Vote to kick ' + ref.name + '?')) return;
+        socket.emit('voteKick', p.id, res => {
+          if (res && res.error) toast(res.error);
+          else if (res && res.ok && !res.kicked) toast('Vote recorded (' + res.votes + '/' + res.needed + ')');
+        });
+      }
+    });
+
+    rows.set(p.id, ref);
+    return ref;
+  }
 
   function render() {
     const state = store.state;
@@ -11,137 +80,115 @@ export function createPlayers(socket) {
     const sorted = state.players.slice().sort((a, b) => b.score - a.score);
     const me = state.players.find(p => p.id === state.you);
     const amHost = !!(me && me.isHost);
+    const onlineCount = state.players.filter(x => !x.offline).length;
+    const now = Date.now();
+    const activeIds = new Set();
+
     playerCount.textContent = state.players.length + '/' + state.maxPlayers;
-    playerList.textContent = '';
 
     sorted.forEach((p, i) => {
-      const li = document.createElement('li');
-      li.dataset.pid = p.id;
-      li.className = 'player' + (p.id === state.you ? ' me' : '') +
+      activeIds.add(p.id);
+      const ref = rows.get(p.id) || createRow(p);
+      ref.name = p.name;
+
+      if (ref.avatar !== p.avatar) {
+        ref.avatar = p.avatar;
+        ref.av.style.background = avatarColor(p.name);
+        fillAvatarEl(ref.av, p.avatar, p.name);
+      }
+
+      const prev = store.prevScores.get(p.id);
+      const bumped = prev !== undefined && p.score > prev;
+
+      ref.li.className = 'player' +
+        (p.id === state.you ? ' me' : '') +
         (p.isDrawer && state.phase === 'drawing' ? ' drawing' : '') +
-        (p.guessed ? ' guessed' : '') + (p.offline ? ' offline' : '');
+        (p.guessed ? ' guessed' : '') +
+        (p.offline ? ' offline' : '') +
+        (bumped ? ' bump' : '');
 
-      const rank = document.createElement('span');
-      rank.className = 'rank';
-      rank.textContent = '#' + (i + 1);
-
-      const av = document.createElement('span');
-      av.className = 'avatar';
-      av.style.background = avatarColor(p.name);
-      fillAvatarEl(av, p.avatar, p.name);
-
-      const info = document.createElement('div');
-      info.className = 'pinfo';
-      const nm = document.createElement('div');
-      nm.className = 'pname';
-      nm.textContent = p.name + (p.id === state.you ? ' (you)' : '');
-      const sc = document.createElement('div');
-      sc.className = 'pscore';
-      sc.textContent = p.score + ' pts ';
+      ref.rank.textContent = '#' + (i + 1);
+      ref.nm.textContent = p.name + (p.id === state.you ? ' (you)' : '');
+      ref.scPts.textContent = p.score + ' pts ';
       if (p.gained && (state.phase === 'drawing' || state.phase === 'break')) {
-        const g = document.createElement('span');
-        g.className = 'gain';
-        g.textContent = '+' + p.gained;
-        sc.appendChild(g);
-      }
-      info.append(nm, sc);
-
-      if (p.offline) {
-        const off = document.createElement('div');
-        off.className = 'offline-tag';
-        off.textContent = '⏳ reconnecting…';
-        info.appendChild(off);
+        ref.scGain.textContent = '+' + p.gained;
+      } else {
+        ref.scGain.textContent = '';
       }
 
-      const badges = document.createElement('span');
-      badges.className = 'badges';
+      ref.off.classList.toggle('hidden', !p.offline);
+
       let bt = '';
       if (p.isHost) bt += '👑';
       if (p.isDrawer && state.phase === 'drawing') bt += '✏️';
       if (p.guessed) bt += '✅';
-      badges.textContent = bt;
+      ref.badges.textContent = bt;
 
-      li.append(rank, av, info, badges);
-
-      const onlineCount = state.players.filter(x => !x.offline).length;
+      let mode = '';
       if (p.id !== state.you) {
-        if (amHost) {
-          const kb = document.createElement('button');
-          kb.type = 'button';
-          kb.className = 'kick-btn';
-          kb.textContent = '✕';
-          kb.title = 'Kick ' + p.name;
-          kb.setAttribute('aria-label', 'Kick ' + p.name);
-          kb.addEventListener('click', () => {
-            if (!window.confirm('Remove ' + p.name + ' from the room?')) return;
-            socket.emit('kickPlayer', p.id, res => {
-              if (res && res.error) toast(res.error);
-              else if (res && res.ok) toast('Removed ' + p.name);
-            });
-          });
-          li.appendChild(kb);
-        } else if (onlineCount >= 3) {
-          const vb = document.createElement('button');
-          vb.type = 'button';
-          vb.className = 'kick-btn';
-          vb.textContent = '⚑';
-          vb.title = 'Vote to kick ' + p.name;
-          vb.setAttribute('aria-label', 'Vote to kick ' + p.name);
-          vb.addEventListener('click', () => {
-            if (!window.confirm('Vote to kick ' + p.name + '?')) return;
-            socket.emit('voteKick', p.id, res => {
-              if (res && res.error) toast(res.error);
-              else if (res && res.ok && !res.kicked) toast('Vote recorded (' + res.votes + '/' + res.needed + ')');
-            });
-          });
-          li.appendChild(vb);
+        if (amHost) mode = 'kick';
+        else if (onlineCount >= 3) mode = 'vote';
+      }
+      if (mode !== ref.actionMode) {
+        ref.actionMode = mode;
+        if (mode === 'kick') {
+          ref.actBtn.textContent = '✕';
+          ref.actBtn.title = 'Kick ' + p.name;
+          ref.actBtn.setAttribute('aria-label', 'Kick ' + p.name);
+          ref.actBtn.classList.remove('hidden');
+        } else if (mode === 'vote') {
+          ref.actBtn.textContent = '⚑';
+          ref.actBtn.title = 'Vote to kick ' + p.name;
+          ref.actBtn.setAttribute('aria-label', 'Vote to kick ' + p.name);
+          ref.actBtn.classList.remove('hidden');
+        } else {
+          ref.actBtn.classList.add('hidden');
         }
       }
 
-      const prev = store.prevScores.get(p.id);
-      if (prev !== undefined && p.score > prev) {
-        li.classList.add('bump');
+      const showTyping = (store.typingUntil.get(p.id) || 0) > now && p.id !== state.you && !p.offline;
+      ref.ty.classList.toggle('hidden', !showTyping);
+      if (showTyping) {
+        ref.ty.textContent = state.phase === 'drawing' && !p.guessed && !p.isDrawer ? 'guessing…' : 'typing…';
+      }
+
+      if (bumped) {
         const pop = document.createElement('span');
         pop.className = 'pop-gain';
         pop.textContent = '+' + (p.score - prev);
-        li.appendChild(pop);
+        ref.li.appendChild(pop);
+        setTimeout(() => pop.remove(), 1450);
       }
 
-      if ((store.typingUntil.get(p.id) || 0) > Date.now() && p.id !== state.you && !p.offline) {
-        const ty = document.createElement('div');
-        ty.className = 'typing';
-        ty.textContent = state.phase === 'drawing' && !p.guessed && !p.isDrawer ? 'guessing…' : 'typing…';
-        info.appendChild(ty);
+      // Keep DOM order matched to score ranking without tearing down nodes
+      const currentAtIdx = playerList.children[i];
+      if (currentAtIdx !== ref.li) {
+        playerList.insertBefore(ref.li, currentAtIdx || null);
       }
-
-      playerList.appendChild(li);
     });
+
+    for (const [id, ref] of rows.entries()) {
+      if (!activeIds.has(id)) {
+        ref.li.remove();
+        rows.delete(id);
+      }
+    }
 
     store.prevScores.clear();
     state.players.forEach(p => store.prevScores.set(p.id, p.score));
   }
 
-  // Update typing indicators in-place so score animations and kick buttons never flicker.
   function updateTyping() {
     const state = store.state;
     if (!state) return;
     const now = Date.now();
-    for (const li of playerList.children) {
-      const pid = li.dataset.pid;
-      const p = state.players.find(x => x.id === pid);
-      const info = li.querySelector('.pinfo');
-      if (!p || !info) continue;
-      let ty = info.querySelector('.typing');
-      const show = (store.typingUntil.get(pid) || 0) > now && pid !== state.you && !p.offline;
+    for (const p of state.players) {
+      const ref = rows.get(p.id);
+      if (!ref) continue;
+      const show = (store.typingUntil.get(p.id) || 0) > now && p.id !== state.you && !p.offline;
+      ref.ty.classList.toggle('hidden', !show);
       if (show) {
-        if (!ty) {
-          ty = document.createElement('div');
-          ty.className = 'typing';
-          info.appendChild(ty);
-        }
-        ty.textContent = state.phase === 'drawing' && !p.guessed && !p.isDrawer ? 'guessing…' : 'typing…';
-      } else if (ty) {
-        ty.remove();
+        ref.ty.textContent = state.phase === 'drawing' && !p.guessed && !p.isDrawer ? 'guessing…' : 'typing…';
       }
     }
   }

@@ -1,5 +1,5 @@
 /* Players panel */
-#playersPanel { grid-area: players; padding: 14px; align-self: start; }
+#playersPanel { grid-area: players; padding: 14px; align-self: start; contain: layout style; }
 .panel-title { font-family: var(--font-display); margin: 0 0 10px; font-size: 19px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; color: var(--ink); }
 .panel-title small { color: var(--muted); font-weight: 800; font-size: 14px; }
 #playerList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -100,6 +100,7 @@
   max-height: 820px;
   position: sticky;
   top: 16px;
+  contain: layout style;
 }
 #messages {
   list-style: none;
@@ -135,7 +136,7 @@
 #chatForm input { font-size: 16px; padding: 10px 12px; }
 
 /* Reactions & floaters */
-#reactBar { padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+#reactBar { padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; contain: layout style; }
 #reactBar::before { content: "React:"; font-weight: 800; color: var(--muted); margin-right: 4px; }
 .react-btn {
   font-size: 22px;
@@ -152,9 +153,9 @@
 .react-btn:hover { transform: translateY(-2px) rotate(-6deg); }
 .react-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow-color); }
 
-#floaters { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
-.floater { position: absolute; bottom: 8px; display: flex; flex-direction: column; align-items: center; animation: floatUp 2.6s ease-out forwards; }
-.femoji { font-size: 40px; line-height: 1; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .15)); }
+#floaters { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; contain: strict; }
+.floater { position: absolute; bottom: 8px; display: flex; flex-direction: column; align-items: center; will-change: transform, opacity; animation: floatUp 2.6s ease-out forwards; }
+.femoji { font-size: 40px; line-height: 1; }
 .fname { font-size: 12px; font-weight: 900; background: #1e2238; color: #ffffff; padding: 2px 8px; border-radius: 8px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
 :root[data-theme="dark"] .fname { background: #252b4a; color: #f4f6ff; border: 1.5px solid var(--line); }
 @keyframes floatUp {

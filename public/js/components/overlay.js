@@ -360,13 +360,18 @@ export function createOverlay(socket, settingsUI, downloadCanvas) {
       overlayText.textContent = turnText;
 
       const overKey = state.code + ':' + list.map(p => p.id + '=' + p.score).join(',');
-      const animate = overKey !== renderedOverKey;
-      renderedOverKey = overKey;
-
-      buildPodium(list.slice(0, 3), animate);
-      if (summary) buildAwards(summary.awards);
-      buildStandings(list, state.you);
-      renderGallery();
+      if (overKey !== renderedOverKey) {
+        renderedOverKey = overKey;
+        buildPodium(list.slice(0, 3), true);
+        if (summary) buildAwards(summary.awards);
+        buildStandings(list, state.you);
+        renderGallery();
+      } else {
+        podium.classList.toggle('hidden', !list.length);
+        if (awardsWrap && summary && summary.awards && summary.awards.length) awardsWrap.classList.remove('hidden');
+        if (standingsWrap && list.length) standingsWrap.classList.remove('hidden');
+        if (store.matchGallery.length) galleryWrap.classList.remove('hidden');
+      }
 
       if (shareResultsBtn) shareResultsBtn.classList.remove('hidden');
       if (isHost) {

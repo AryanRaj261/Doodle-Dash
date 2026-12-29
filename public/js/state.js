@@ -19,7 +19,7 @@ export function fillAvatarEl(el, avatarId, name) {
   if (typeof avatarId === 'string' && AVATAR_IDS.includes(avatarId)) {
     const img = document.createElement('img');
     img.className = 'avatar-img';
-    img.src = '/avatars/' + avatarId + '.png';
+    img.src = '/avatars/' + avatarId + '.jpg';
     img.alt = name ? name + ' avatar' : avatarId;
     img.decoding = 'async';
     img.draggable = false;
